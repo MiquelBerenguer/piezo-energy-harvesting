@@ -1,14 +1,14 @@
 #include <Wire.h> 
 #include <LiquidCrystal_I2C.h> 
 
-[cite_start]// Configuració LCD I2C (Adreça 0x3F segons el codi original) [cite: 180, 476]
+// Configuració LCD I2C (adreça 0x3F)
 LiquidCrystal_I2C lcd(0x3F, 16, 2); 
 
 // Pins de control
-const int pinBateria = A0;    [cite_start]// Entrada per llegir el voltatge [cite: 181, 477]
-const int transistorPin = 2;  [cite_start]// Pin que activa el relé (pila 9V) [cite: 155, 493]
+const int pinBateria = A0;    // Entrada per llegir el voltatge
+const int transistorPin = 2;  // Pin que activa el relé (pila 9V)
 
-[cite_start]// Pins del Semàfor [cite: 303, 305, 306, 494, 495, 496]
+// Pins del Semàfor
 const int ledVermell = 11; 
 const int ledGroc = 12;    
 const int ledVerd = 13;    
@@ -23,17 +23,17 @@ void setup() {
   pinMode(ledGroc, OUTPUT);
   pinMode(ledVerd, OUTPUT);
   
-  digitalWrite(transistorPin, LOW); [cite_start]// Comença amb bateria pròpia [cite: 161, 503]
+  digitalWrite(transistorPin, LOW); // Comença amb bateria pròpia
 }
 
 void loop() {
-  [cite_start]// 1. Lectura i càlcul de bateria [cite: 27, 105, 528]
+  // 1. Lectura i càlcul de bateria
   int medida = analogRead(pinBateria);
-  float voltaje = (medida * 4.2) / 860.0; [cite_start]// Basat en la teva regla de tres [cite: 105]
-  int porcent = ((voltaje * 100) - 320); [cite_start]// Ajust per a la bateria de liti [cite: 532]
+  float voltaje = (medida * 4.2) / 860.0; // Regla de tres: 4,2 V = 860
+  int porcent = ((voltaje * 100) - 320); // Ajust per a la bateria de liti
   if (porcent < 0) porcent = 0;
 
-  [cite_start]// 2. Lògica del Relé (Canvi de xarxa al 40%) [cite: 171, 537, 542]
+  // 2. Lògica del Relé (Canvi de xarxa al 40%)
   if (porcent < 40) {
     digitalWrite(transistorPin, HIGH); // Activa pila 9V (Xarxa municipal)
   } else if (porcent > 50) {

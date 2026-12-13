@@ -1,29 +1,76 @@
-# EcoTraffic: Smart Piezoelectric Energy Harvesting for Barcelona 🚦🔋
+# Piezoelectric Crosswalk: can footsteps power a traffic light?
 
-## 📖 The Story
-This project was developed during my 2nd year of Batxillerat (Research Project) to solve a real-world urban challenge: **How can we make Barcelona's public lighting self-sufficient?**
+A research project and working scale model that asks whether a busy Barcelona crosswalk could power its own
+traffic lights and street lamp with piezoelectric tiles. The answer the numbers gave was **no**, and this
+repository shows how we got there.
 
-Our solution proposes implementing piezoelectric sensors in high-traffic areas like crosswalks, metro entrances, and crowded streets (e.g., Fontanella St. with 18,000 daily pedestrians) to capture kinetic energy from footsteps. 
+High-school research project (*Treball de Recerca*, 2n de Batxillerat) by **Miquel Berenguer** and **Jordi Rosell**,
+Sagrat Cor Diputació, Barcelona. Tutor: Cristian Esplugas.
 
-## 🛠️ The Simulation
-We built a functional mock-up to demonstrate this concept:
-- **Energy Capture:** 8 piezoelectric micro-plates connected to a central control unit. 
-- **Storage:** A 3.7V Lithium battery representing the "Self-Sufficiency" reservoir. 
-- **Grid Integration:** A 9V battery simulating Barcelona's municipal electrical grid. 
-- **Smart Control (Arduino):** A relay-based system that manages power sources based on real-time battery levels. 
+![The finished scale model](assets/model_overview.jpg)
 
-## ⚙️ Logic & Intelligence
-The system is programmed to prioritize renewable energy but ensure service continuity:
-1. **Eco-Mode:** The traffic light runs on piezoelectric energy.
-2. **Grid-Switch:** If the eco-battery drops below **40%**, the system triggers a relay to draw power from the public grid. 
-3. **Recovery:** Once the piezoelectric system recharges to **70-80%**, it automatically switches back to self-sufficient mode.
+## The question
 
-## 🚦 Traffic Light Cycle
-To mirror real-world conditions, the simulation follows a standard cycle:
-- **Red:** 10 seconds 
-- **Amber:** 5 seconds 
-- **Green:** 5 seconds 
+Piezoelectric materials make a small electric charge when they are squeezed. Commercial tiles (Pavegen) turn each
+footstep into about **3 J**. We took a standard crossing in Barcelona's Eixample (14 × 5 m, two LED traffic lights
+and one 17 W street lamp) and asked how many people would have to cross it to cover its own consumption.
 
-## 📂 Repository Structure
-- `/src`: Arduino C++ source code.
-- `/assets`: Mock-up photographs and circuit diagrams.
+## The numbers
+
+| Step | Result |
+|---|---|
+| Yearly consumption of the crossing (lights 24 h/day, lamp 12 h/day) | **≈ 113 kWh = 406.8 MJ** |
+| Tiled strip on the pavement | 3 m long, so with a 70 cm average stride that is **4 steps ≈ 12 J per person** |
+| People needed per year | **≈ 34 million** |
+| People needed per day | **≈ 93,000** |
+| Busiest crossing in Barcelona (Portal de l'Àngel / Fontanella) | ≈ 18,000 per day |
+| Installation budget | ≈ €41,500 |
+| Electricity saved per year (113 kWh × €0.30) | ≈ €34 |
+| Payback time | **≈ 1,220 years** |
+
+**Conclusion:** even the busiest crossing in the city gets about a fifth of the foot traffic needed, and the
+installation would never pay for itself. Piezoelectric paving works as a demonstration, like the dance floors at
+some clubs and concerts, but with today's technology it is not a practical way to power street infrastructure.
+
+## The scale model
+
+To show how the system would behave, we built a working model of the crossing.
+
+![Electronics of the model](assets/model_electronics.jpg)
+
+- **8 piezoelectric discs** under an acrylic plate: the pavement people step on.
+- **3.7 V lithium battery**: the energy the tiles have collected.
+- **9 V battery**: stands in for Barcelona's electricity grid.
+- **Arduino Uno** reads the lithium battery's voltage, shows the charge on a **16×2 LCD** and a 3-LED charge
+  meter, and drives the traffic light.
+- **Relay** controlled through a transistor: it switches the traffic light between the two power sources.
+
+### Control logic
+
+1. While the lithium battery has enough charge, the traffic light runs on piezoelectric energy.
+2. If the charge drops **below 40 %**, the relay switches the traffic light to the grid (the 9 V battery).
+3. Once the charge is back **above 50 %**, it switches back to piezoelectric power.
+4. The light cycles red 10 s → amber 5 s → green 5 s.
+
+The code is in [`src/Main_Control.ino`](src/Main_Control.ino).
+
+## How it was built
+
+| Hand sketch | Plan of the model |
+|---|---|
+| ![Sketch](assets/sketch.png) | ![Blueprint](assets/blueprint.png) |
+
+| First traffic-light circuit | Battery charge meter |
+|---|---|
+| ![Arduino traffic light](assets/arduino_traffic_light.png) | ![Load monitor](assets/load_monitor.png) |
+
+Plan of the real installation, with the piezoelectric strip on the pavement in front of the crossing:
+
+<img src="assets/installation_schematic.png" alt="Installation schematic" width="600">
+
+## Repository
+
+```
+src/Main_Control.ino   Arduino code: battery reading, LCD, grid switch, traffic-light cycle
+assets/                photos of the model, sketches and plans
+```
